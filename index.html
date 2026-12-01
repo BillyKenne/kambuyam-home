@@ -3,17 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kambuyam Home</title>
+<!-- Sécurité : le navigateur n'exécute que les scripts de ce site et ne parle qu'à Supabase. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Kambuyam Home · Location et séjours au Cameroun</title>
 <meta name="description" content="Appartements meublés, chambres, maisons et terrains partout au Cameroun : Douala, Yaoundé, Kribi, Bafoussam, Limbé et plus. Réservez et payez par Orange Money ou MTN Mobile Money.">
+<meta name="theme-color" content="#1d9fb2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kambuyam Home">
+<meta property="og:title" content="Kambuyam Home · Location et séjours au Cameroun">
+<meta property="og:description" content="Logements vérifiés dans tout le Cameroun. Réservez en ligne, payez par Orange Money ou MTN MoMo.">
+<meta property="og:image" content="https://kambuyam.com/img/hero.jpg">
+<meta property="og:url" content="https://kambuyam.com/">
+<link rel="canonical" href="https://kambuyam.com/">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
-<div class="proto" id="proto"><b>Version de démonstration</b> · site en construction. Les paiements sont simulés et certaines annonces sont des exemples.</div>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="proto" id="proto" hidden></div>
 <header><div class="wrap bar">
-  <a class="brand" href="#accueil"><img src="img/mark.svg" alt=""><span><b>kambuyam</b><i>home</i></span></a>
+  <a class="brand" href="#accueil" aria-label="Kambuyam Home, accueil"><img src="img/mark.svg" alt=""><span><b>kambuyam</b><i>home</i></span></a>
   <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   <nav id="nav" aria-label="Menu principal">
     <div class="nav-links">
@@ -22,7 +35,7 @@
       <a href="#compte" id="nav-res"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Mes réservations</a>
       <a href="#espace" id="nav-owner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Mes biens</a>
       <a href="#admin" id="nav-admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</a>
-      <a href="#contact" class="nav-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5H4.5z"/></svg>Contact</a>
+      <a href="#aide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8v.2"/></svg>Aide</a>
     </div>
     <div class="nav-acc">
       <a href="#connexion" id="nav-login" class="btn nav-cta">Se connecter</a>
@@ -31,12 +44,13 @@
   </nav>
 </div></header>
 
-<main>
+<main id="main">
 <section class="view" id="v-accueil">
-  <div class="hero"><div class="wrap">
-    <h1>Trouvez votre logement partout au Cameroun</h1>
-    <p class="lead">Appartements meublés, chambres, maisons et terrains, vérifiés et réservables en ligne. Payez avec Orange Money ou MTN Mobile Money.</p>
-    <form class="search" id="hs">
+  <div class="hero"><div class="hero-bg" aria-hidden="true"></div><div class="wrap">
+    <p class="kicker rv">Location · Séjours · Vente</p>
+    <h1 class="rv">Trouvez votre logement <span class="rotw"><span id="rot">partout au Cameroun</span></span></h1>
+    <p class="lead rv">Appartements meublés, chambres, maisons et terrains, vérifiés et réservables en ligne. Payez avec Orange Money ou MTN Mobile Money.</p>
+    <form class="search rv" id="hs">
       <div class="mtabs" data-p="hs" role="group" aria-label="Je veux"><button type="button" data-m="nuit" aria-pressed="true">Séjourner</button><button type="button" data-m="mois" aria-pressed="false">Louer au mois</button><button type="button" data-m="vente" aria-pressed="false">Acheter</button></div>
       <div class="sfields">
         <div><label for="hs-city">Ville</label><select id="hs-city" class="cities"></select></div>
@@ -49,28 +63,49 @@
       </div>
       <input type="hidden" id="hs-mode" value="nuit"><input type="hidden" id="hs-in"><input type="hidden" id="hs-out">
     </form>
-    <div class="chips"><button class="chip" data-q="Douala|nuit">Séjour à Douala</button><button class="chip" data-q="Yaoundé|mois">Location à Yaoundé</button><button class="chip" data-q="Kribi|nuit">Vacances à Kribi</button><button class="chip" data-q="|vente">Terrains et maisons à vendre</button></div>
+    <div class="chips rv"><button class="chip" data-q="Douala|nuit">Séjour à Douala</button><button class="chip" data-q="Yaoundé|mois">Location à Yaoundé</button><button class="chip" data-q="Kribi|nuit">Vacances à Kribi</button><button class="chip" data-q="|vente">Terrains et maisons à vendre</button></div>
   </div></div>
-  <div class="wrap band">
-    <h2>Annonces à la une</h2>
-    <div class="grid" id="feat"></div>
-    <p style="margin-top:18px"><a class="btn ghost" href="#annonces">Voir toutes les annonces</a></p>
+
+  <div class="wrap trustband">
+    <div class="rv"><b data-count="20">20</b><span>villes du Cameroun</span></div>
+    <div class="rv"><b><span data-count="3">3</span> %</b><span>de commission seulement</span></div>
+    <div class="rv"><b><span data-count="100">100</span> %</b><span>paiement mobile money</span></div>
+    <div class="rv"><b><span data-count="24">24</span> h</b><span>pour répondre à une réclamation</span></div>
   </div>
+
   <div class="wrap band">
-    <h2>Comment ça marche</h2>
+    <div class="sechead"><h2 class="rv">Annonces à la une</h2><a class="btn ghost" href="#annonces">Voir toutes les annonces</a></div>
+    <div class="grid" id="feat"></div>
+  </div>
+
+  <div class="wrap band">
+    <h2 class="rv">Comment ça marche</h2>
     <div class="how">
-      <div><h3>Cherchez</h3>Filtrez par ville, type de bien et budget. Chaque annonce est vérifiée par notre équipe avant d'être publiée.</div>
-      <div><h3>Réservez</h3>Choisissez vos dates. Le prix total s'affiche avant de payer, sans frais cachés. Le propriétaire confirme rapidement.</div>
-      <div><h3>Payez par mobile</h3>Orange Money ou MTN Mobile Money. Vous recevez une référence de réservation tout de suite.</div>
+      <div class="rv"><h3>Cherchez</h3>Filtrez par ville, dates, type de bien et budget. Chaque annonce est vérifiée par notre équipe avant d'être publiée.</div>
+      <div class="rv"><h3>Payez par mobile</h3>Orange Money ou MTN Mobile Money. Le prix total s'affiche avant de payer, sans frais cachés.</div>
+      <div class="rv"><h3>Séjournez serein</h3>Le propriétaire confirme vite. S'il refuse, vous êtes remboursé. Un souci sur place ? Une réclamation, et on s'en occupe.</div>
     </div>
   </div>
+
   <div class="wrap band">
-    <div class="partner">
-      <img src="img/softtime-facade.jpg" alt="Façade de la Résidence Soft Time à Bonamoussadi">
+    <div class="why">
+      <div class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Annonces vérifiées</h3><p>Nous contrôlons chaque annonce et chaque propriétaire. Les fraudeurs sont bannis.</p></div>
+      <div class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 9.5h5M9.5 12.5h5"/></svg><h3>Argent protégé</h3><p>Votre paiement est gardé par Kambuyam et versé au propriétaire après votre arrivée.</p></div>
+      <div class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5H4.5z"/><path d="M8.5 9.5h7M8.5 12h4"/></svg><h3>Réclamations suivies</h3><p>Un espace dédié pour signaler un problème et suivre sa résolution, étape par étape.</p></div>
+    </div>
+  </div>
+
+  <div class="wrap band">
+    <div class="partner rv">
+      <img src="img/softtime-facade.jpg" alt="Façade de la Résidence Soft Time à Bonamoussadi" loading="lazy">
       <div><h2>Partenaire : Résidence Soft Time</h2>
       <p>En plein cœur de Bonamoussadi, au lieu-dit Terminus à Douala : appartements et chambres meublés haut standing, écrans plats, climatisation, wifi gratuit, accueil et sécurité 24h/24.</p>
       <button class="btn" type="button" id="partner-btn">Voir ses logements</button></div>
     </div>
+  </div>
+
+  <div class="wrap band">
+    <div class="ctaband rv"><div><h2>Vous avez un logement ou un terrain ?</h2><p>Publiez gratuitement et touchez des clients dans tout le Cameroun. Seulement <b class="k-rate">3 %</b> sur les réservations payées en ligne.</p></div><a class="btn green" href="#proprietaires">Publier mon bien</a></div>
   </div>
 </section>
 
@@ -88,7 +123,7 @@
     <input type="hidden" id="f-mode"><input type="hidden" id="f-type"><input type="hidden" id="f-in"><input type="hidden" id="f-out">
   </form>
   <div class="cats" id="f-cats" role="group" aria-label="Type de logement"></div>
-  <div class="resbar"><p id="count"></p><button type="button" class="linkbtn" id="f-clear" hidden>Effacer les filtres</button>
+  <div class="resbar"><p id="count" aria-live="polite"></p><button type="button" class="linkbtn" id="f-clear" hidden>Effacer les filtres</button>
     <label class="sort" for="f-sort">Trier <select id="f-sort"><option value="">Recommandées</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option></select></label></div>
   <div class="grid" id="list"></div>
   <p class="note" style="margin-top:20px">Photos Soft Time issues de leur site. Prix indicatifs, à confirmer avec le partenaire.</p>
@@ -97,14 +132,19 @@
 <section class="view" id="v-annonce"><div class="wrap band" id="detail"></div></section>
 
 <section class="view" id="v-proprietaires"><div class="wrap band">
-  <h1>Publiez votre bien gratuitement</h1>
-  <p style="max-width:680px">Propriétaires, hôtels et résidences : mettez vos logements et terrains en avant dans toutes les villes du Cameroun. Aucune commission d'un mois de loyer comme en agence. Kambuyam prélève seulement <b>3 %</b> sur chaque réservation payée en ligne.</p>
+  <h1 class="rv">Publiez votre bien gratuitement</h1>
+  <p class="rv" style="max-width:680px">Propriétaires, hôtels et résidences : mettez vos logements et terrains en avant dans toutes les villes du Cameroun. Aucune commission d'un mois de loyer comme en agence. Kambuyam prélève seulement <b class="k-rate">3 %</b> sur chaque réservation payée en ligne.</p>
   <div id="owner-cta"></div>
-  <div class="calc">
+  <div class="why small">
+    <div class="rv"><h3>1. Publiez</h3><p>Photos, prix, équipements : votre annonce est vérifiée puis mise en ligne.</p></div>
+    <div class="rv"><h3>2. Acceptez</h3><p>Vous recevez des demandes déjà payées. Vous confirmez ou refusez en un clic.</p></div>
+    <div class="rv"><h3>3. Encaissez</h3><p>Après l'arrivée du client, Kambuyam vous verse votre argent par Orange Money ou MTN MoMo.</p></div>
+  </div>
+  <div class="calc rv">
     <h3>Combien ça vous coûte ?</h3>
     <label for="c-rent">Loyer mensuel (FCFA)</label><input id="c-rent" type="number" min="0" step="5000" value="125000" inputmode="numeric" style="max-width:260px">
     <div class="bars" id="bars"></div>
-    <p class="note">Base : en agence, le propriétaire verse en général un mois de loyer. Chez Kambuyam, 3 % du montant réservé.</p>
+    <p class="note">Base : en agence, le propriétaire verse en général un mois de loyer. Chez Kambuyam, <span class="k-rate">3 %</span> du montant réservé.</p>
   </div>
 </div></section>
 
@@ -113,31 +153,100 @@
 <section class="view" id="v-espace"><div class="wrap band" id="espace"></div></section>
 <section class="view" id="v-annonce-form"><div class="wrap band" id="lform"></div></section>
 <section class="view" id="v-admin"><div class="wrap band" id="admin"></div></section>
+<section class="view" id="v-reclamation-form"><div class="wrap band" id="cform"></div></section>
+<section class="view" id="v-reclamation"><div class="wrap band" id="claim"></div></section>
+
+<section class="view" id="v-aide"><div class="wrap band">
+  <h1 class="rv">Comment pouvons-nous vous aider ?</h1>
+  <div class="helpcards">
+    <a class="rv" href="#reclamer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5H4.5z"/><path d="M12 8.5v3M12 13.5v.2"/></svg><b>Déposer une réclamation</b><span>Un problème avec un logement, un paiement ou une annulation.</span></a>
+    <a class="rv" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg><b>Nous écrire</b><span>Une question, un partenariat, un conseil.</span></a>
+    <a class="rv sup-wa" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2 2 4.2 4.8 5l1.2-1.2-1.6-1-1 .6c-.8-.4-1.5-1.1-1.9-1.9l.6-1-1-1.6z"/></svg><b>WhatsApp</b><span>Réponse rapide, 7 jours sur 7.</span></a>
+  </div>
+  <div id="aide-mine" class="band"></div>
+  <h2 class="rv">Questions fréquentes</h2>
+  <div class="faq">
+    <details class="rv"><summary>Comment se passe le paiement ?</summary><p>Vous payez par Orange Money ou MTN Mobile Money au moment de la réservation : une demande de paiement arrive sur votre téléphone et vous la validez avec votre code secret. Kambuyam garde l'argent et le verse au propriétaire après votre arrivée. Kambuyam ne vous demandera jamais votre code secret.</p></details>
+    <details class="rv"><summary>Que se passe-t-il si le propriétaire refuse ?</summary><p>Vous êtes remboursé intégralement sur votre compte mobile money.</p></details>
+    <details class="rv"><summary>Puis-je annuler ma réservation ?</summary><p>Oui, depuis « Mes réservations ». L'annulation est gratuite jusqu'à <span class="k-days">2 jours</span> avant l'arrivée. Après, la première nuit est retenue et le reste vous est remboursé.</p></details>
+    <details class="rv"><summary>Comment déposer une réclamation ?</summary><p>Depuis « Mes réservations », touchez « Un problème ? », ou utilisez le bouton « Déposer une réclamation » ci-dessus. Décrivez la situation, ajoutez des photos si besoin. Notre équipe répond sous 24 h et vous suivez chaque étape (reçue, en cours, résolue). Si la réclamation concerne une réservation, l'autre partie peut aussi y répondre.</p></details>
+    <details class="rv"><summary>Les annonces sont-elles vérifiées ?</summary><p>Chaque annonce est relue par notre équipe avant publication, et chaque modification repasse en validation. Si une annonce vous semble suspecte, touchez « Signaler » sur sa page.</p></details>
+    <details class="rv"><summary>Pour une location au mois ou un achat, dois-je payer en ligne ?</summary><p>Non. Vous demandez une visite gratuitement. Ne versez jamais d'argent avant d'avoir visité le bien et vérifié les papiers (titre foncier, pièce d'identité du propriétaire).</p></details>
+    <details class="rv"><summary>Je suis propriétaire : combien ça coûte ?</summary><p>La publication est gratuite. Kambuyam prélève <span class="k-rate">3 %</span> sur les réservations payées en ligne, rien d'autre. Vous recevez le reste par mobile money.</p></details>
+  </div>
+</div></section>
 
 <section class="view" id="v-contact"><div class="wrap band">
-  <h1>Contactez-nous</h1>
-  <p>Une question sur une annonce, un partenariat ou un paiement ? Écrivez-nous, l'équipe répond 7j/7.</p>
-  <form class="form" id="ct">
-    <div><label for="c-name">Nom</label><input id="c-name" required></div>
-    <div><label for="c-tel">Téléphone ou e-mail</label><input id="c-tel" required></div>
-    <div class="full"><label for="c-msg">Message</label><textarea id="c-msg" required></textarea></div>
-    <div class="full"><button class="btn" type="submit">Envoyer</button> <span id="ct-msg" class="note"></span></div>
+  <h1 class="rv">Contactez-nous</h1>
+  <p class="rv">Une question sur une annonce, un partenariat ou un paiement ? Écrivez-nous, l'équipe répond 7j/7. Pour un problème avec une réservation, <a href="#reclamer">déposez plutôt une réclamation</a> : elle sera suivie jusqu'au bout.</p>
+  <p class="rv contactline"><a class="sup-wa btn green sm" href="#" target="_blank" rel="noopener" hidden>WhatsApp</a> <a class="sup-ph" href="#" hidden></a> <a class="sup-em" href="#" hidden></a></p>
+  <form class="form rv" id="ct">
+    <div><label for="c-name">Nom</label><input id="c-name" required minlength="2" maxlength="80" autocomplete="name"></div>
+    <div><label for="c-tel">Téléphone ou e-mail</label><input id="c-tel" required minlength="3" maxlength="120"></div>
+    <div class="full"><label for="c-msg">Message</label><textarea id="c-msg" required minlength="5" maxlength="2000"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="c-web">Ne pas remplir</label><input id="c-web" tabindex="-1" autocomplete="off"></div>
+    <div class="full"><button class="btn" type="submit">Envoyer</button> <span id="ct-msg" class="note" role="status"></span></div>
   </form>
+</div></section>
+
+<section class="view" id="v-cgu"><div class="wrap band legal">
+  <h1>Conditions générales d'utilisation</h1>
+  <p class="note">Version du 1er décembre 2026. Ce texte est un modèle à faire relire par un juriste avant le lancement public.</p>
+  <h2>1. Qui sommes-nous</h2>
+  <p>Kambuyam Home (« Kambuyam ») est une plateforme en ligne qui met en relation des personnes qui proposent des logements ou des terrains (« propriétaires ») et des personnes qui en cherchent (« clients »), au Cameroun. Éditeur : <b>[raison sociale, forme juridique, numéro RCCM, NIU, adresse du siège]</b>. Contact : voir la page Contact.</p>
+  <h2>2. Rôle de Kambuyam</h2>
+  <p>Kambuyam est un intermédiaire. Le contrat de séjour, de location ou de vente est conclu directement entre le client et le propriétaire. Kambuyam vérifie les annonces avant publication mais ne peut garantir l'exactitude de toutes les informations données par les propriétaires.</p>
+  <h2>3. Comptes</h2>
+  <p>L'inscription est gratuite. Vous devez donner des informations exactes, garder votre mot de passe secret et nous signaler toute utilisation frauduleuse. Kambuyam peut suspendre un compte en cas de fraude, de fausse annonce, de comportement abusif ou de non-respect des présentes conditions.</p>
+  <h2>4. Annonces</h2>
+  <p>Le propriétaire certifie être propriétaire du bien ou mandaté pour le proposer. Les annonces sont relues avant publication ; toute modification repasse en validation. Sont interdits : les biens inexistants, les photos trompeuses, les prix fictifs, les demandes de paiement en dehors de la plateforme pour les séjours.</p>
+  <h2>5. Réservations et paiement</h2>
+  <p>Pour un séjour à la nuit, le client paie le prix total affiché par Orange Money ou MTN Mobile Money. Kambuyam encaisse le paiement pour le compte du propriétaire et le lui reverse après l'arrivée du client, déduction faite de la commission de Kambuyam (<span class="k-rate">3 %</span> du montant de la réservation). Si le propriétaire refuse la demande ou ne la confirme pas, le client est remboursé intégralement.</p>
+  <p>Pour une location au mois ou une vente, la plateforme permet uniquement de demander une visite ; aucun paiement n'est demandé en ligne.</p>
+  <h2>6. Annulation</h2>
+  <p>Le client peut annuler depuis son compte. L'annulation est gratuite jusqu'à <span class="k-days">2 jours</span> avant la date d'arrivée. Au-delà, le prix de la première nuit est retenu et versé au propriétaire ; le reste est remboursé. Si le propriétaire annule une réservation confirmée, le client est remboursé intégralement.</p>
+  <h2>7. Réclamations et litiges</h2>
+  <p>Toute réclamation se fait depuis l'espace « Aide » du site. Kambuyam s'engage à répondre sous 24 heures et accompagne les parties vers une solution amiable (remboursement total ou partiel, relogement, etc.). À défaut d'accord, le litige relève des tribunaux compétents du Cameroun.</p>
+  <h2>8. Avis</h2>
+  <p>Seul un client ayant effectué un séjour terminé peut publier un avis. Les avis doivent être honnêtes et respectueux ; Kambuyam peut masquer un avis injurieux ou hors sujet.</p>
+  <h2>9. Responsabilité</h2>
+  <p>Kambuyam fait ses meilleurs efforts pour que le site fonctionne en continu mais ne peut être tenu responsable d'une interruption due à un opérateur de télécommunication, de paiement ou à un cas de force majeure.</p>
+  <h2>10. Modification des conditions</h2>
+  <p>Ces conditions peuvent évoluer. La version en vigueur est celle publiée sur cette page à la date de la réservation.</p>
+</div></section>
+
+<section class="view" id="v-confidentialite"><div class="wrap band legal">
+  <h1>Politique de confidentialité</h1>
+  <p class="note">Version du 1er décembre 2026. Modèle à faire relire par un juriste (loi camerounaise n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel).</p>
+  <h2>Données collectées</h2>
+  <p>Nom, téléphone, e-mail, rôle (client ou propriétaire), réservations, messages de réclamation, avis, photos que vous publiez, et pour les propriétaires le numéro mobile money de versement. Nous ne stockons jamais votre code secret mobile money : le paiement est validé sur votre téléphone, chez votre opérateur.</p>
+  <h2>Pourquoi</h2>
+  <p>Pour faire fonctionner vos réservations, mettre en relation clients et propriétaires, traiter les paiements, remboursements et réclamations, prévenir la fraude et respecter nos obligations légales et comptables.</p>
+  <h2>Qui y a accès</h2>
+  <p>Le propriétaire voit le nom et le téléphone des clients qui réservent chez lui. Le client voit les coordonnées du propriétaire une fois la réservation confirmée. L'équipe Kambuyam a accès aux données nécessaires au service. Nos prestataires techniques (hébergement de la base de données, agrégateur de paiement) traitent les données pour notre compte. Nous ne vendons pas vos données.</p>
+  <h2>Durée de conservation</h2>
+  <p>Les données du compte sont gardées tant que le compte existe. Les données de réservation et de paiement sont gardées le temps exigé par la loi comptable, puis supprimées.</p>
+  <h2>Vos droits</h2>
+  <p>Vous pouvez demander l'accès, la correction ou la suppression de vos données en nous écrivant depuis la page Contact. Vous pouvez aussi saisir l'autorité de protection des données compétente au Cameroun.</p>
+  <h2>Sécurité</h2>
+  <p>Connexion chiffrée (HTTPS), mots de passe chiffrés, règles d'accès strictes dans la base de données (chaque compte ne voit que ce qui le concerne) et journal des actions importantes.</p>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div><b style="font:800 20px Nunito">Kambuyam Home</b><p>La plateforme immobilière 100 % africaine. Location, séjour et vente dans tout le Cameroun, paiement par mobile money.</p></div>
+  <div><b class="fbrand">Kambuyam Home</b><p>La plateforme immobilière 100 % africaine. Location, séjour et vente dans tout le Cameroun, paiement par mobile money.</p>
+    <p class="contactline"><a class="sup-ph" href="#" hidden></a> <a class="sup-em" href="#" hidden></a></p></div>
   <div><b>Explorer</b><br><a href="#annonces">Annonces</a><br><a href="#proprietaires">Publier un bien</a><br><a href="#compte">Mes réservations</a></div>
-  <div><b>Kambuyam</b><br>Douala · Yaoundé · Kribi · Bafoussam…<br><a href="#contact">Nous contacter</a></div>
-</div></footer>
+  <div><b>Aide</b><br><a href="#aide">Centre d'aide et réclamations</a><br><a href="#contact">Nous contacter</a><br><a href="#cgu">Conditions d'utilisation</a><br><a href="#confidentialite">Confidentialité</a></div>
+</div><p class="wrap copy">© 2026 Kambuyam · Douala · Yaoundé · Kribi · Bafoussam…</p></footer>
 
-<dialog id="dlg"><div class="dlg" id="dlgb"></div></dialog>
-<div class="toast" id="toast" hidden role="status"></div>
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c.3 2 2 4.2 4.8 5l1.2-1.2-1.6-1-1 .6c-.8-.4-1.5-1.1-1.9-1.9l.6-1-1-1.6z"/></svg></a>
+<dialog id="dlg" aria-label="Fenêtre"><div class="dlg" id="dlgb"></div></dialog>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=5"></script>
 <script src="vendor/supabase-2.119.2.js"></script>
-<script src="demo-backend.js"></script>
-<script src="app.js"></script>
+<script src="demo-backend.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
