@@ -1,0 +1,11 @@
+{
+  "name": "Kambuyam Éducation",
+  "short_name": "Kambuyam Édu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d9fb2",
+  "lang": "fr",
+  "icons": [{ "src": "mark.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
