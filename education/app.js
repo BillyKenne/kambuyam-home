@@ -45,6 +45,29 @@ const I = {
 };
 const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || I.book}</svg>`;
 
+/* ---------- motion ---------- */
+const RM = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+if (!RM && 'IntersectionObserver' in window) document.documentElement.classList.add('js');
+const io = document.documentElement.classList.contains('js') ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); if (e.target.dataset.count != null) countUp(e.target); } }), { rootMargin: '0px 0px -6% 0px' }) : null;
+function countUp(el) {
+  const to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length, suf = el.dataset.suf || '';
+  const f = v => v.toLocaleString(L === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+  if (RM || !to) { el.textContent = f(to); return; }
+  const t0 = performance.now(), d = 1100;
+  const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = f(to * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function motion(root) {
+  // cartes, blocs et lignes apparaissent en douceur au défilement, avec un léger décalage
+  const groups = root.querySelectorAll('.grid,.exams,.guides,.feats,.facts,.steps,.rows,.kpis,.two,.week');
+  groups.forEach(g => [...g.children].forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--i', Math.min(i, 8)); }));
+  root.querySelectorAll('.band>h2,.cta,.ehead,.box').forEach(el => el.classList.add('rv'));
+  root.querySelectorAll('.board li,.slot').forEach((el, i) => el.style.setProperty('--i', i));
+  root.querySelectorAll('.rv:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+  root.querySelectorAll('[data-count]').forEach(el => { if (!el.closest('.rv')) { if (io) io.observe(el); else countUp(el); } });
+  root.querySelectorAll('.rv [data-count]').forEach(el => io ? io.observe(el) : countUp(el));
+}
+
 /* ---------- base de démonstration ---------- */
 const DEMO_USERS = [
   { id: 'u_fam', role: 'famille', name: 'Mme Edimo', phone: '690 00 00 01', child: 'Junior (3e)', city: 'Douala' },
@@ -106,7 +129,7 @@ function payFlow(amount, op, phone, label) {
       <p style="text-align:center">${x('Confirmez le paiement sur votre téléphone', 'Confirm the payment on your phone')} <b>${esc(phone)}</b>${x(' avec votre code secret.', ' with your PIN.')}</p>
       <p class="note">${x('Démonstration : aucun argent n\'est prélevé.', 'Demo: no money is taken.')}</p>`);
     setTimeout(() => {
-      b.innerHTML = `<h2 class="ok">${x('Paiement reçu', 'Payment received')}</h2><p>${fcfa(amount)} · ${esc(opn)}</p><p>${x('L\'argent est gardé en sécurité par Kambuyam. Il est versé au professeur seulement après le cours.', 'Kambuyam holds the money safely. The tutor is paid only after the lesson.')}</p><button class="btn" data-close type="button">OK</button>`;
+      b.innerHTML = `<svg class="okdraw" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m15 27 7 7 15-15"/></svg><h2 class="ok" style="text-align:center">${x('Paiement reçu', 'Payment received')}</h2><p>${fcfa(amount)} · ${esc(opn)}</p><p>${x('L\'argent est gardé en sécurité par Kambuyam. Il est versé au professeur seulement après le cours.', 'Kambuyam holds the money safely. The tutor is paid only after the lesson.')}</p><button class="btn" data-close type="button">OK</button>`;
       res(true);
     }, 1800);
   });
@@ -149,6 +172,7 @@ function render() {
   const m = $('#main');
   m.innerHTML = `<div class="view-in">${routes[key](arg)}</div>`;
   (routes[key].after || (() => {}))(arg);
+  motion(m);
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
@@ -174,15 +198,15 @@ routes.accueil = () => {
       <div class="chips"><a class="chip" href="#exam-bac">${x('Préparer le Bac', 'Bac prep')}</a><a class="chip" href="#exam-gceo">GCE O Level</a><a class="chip" href="#exam-bepc">BEPC</a><button type="button" class="chip" data-quick="ligne">${x('Cours au téléphone', 'Lessons by phone')}</button></div>
     </div>
     <div class="board" aria-label="${x('Compte à rebours des examens', 'Exam countdown')}"><h2>${x('Avant le jour J', 'Before exam day')}</h2>
-      <ul>${up.map(e => `<li><a href="#exam-${e.id}"><span class="dot" style="background:${e.color}"></span><span class="nm">${esc(tr(e.name))}<small>${x('vers le', 'around')} ${esc(fmtDate(e.date))}</small></span><span class="n">${e.d}<small>${x('jours', 'days')}</small></span></a></li>`).join('')}</ul>
+      <ul>${up.map(e => `<li><a href="#exam-${e.id}"><span class="dot" style="background:${e.color}"></span><span class="nm">${esc(tr(e.name))}<small>${x('vers le', 'around')} ${esc(fmtDate(e.date))}</small></span><span class="n"><span data-count="${e.d}">${e.d}</span><small>${x('jours', 'days')}</small></span></a></li>`).join('')}</ul>
       <p>${x('Dates estimées d\'après le calendrier officiel 2026, à confirmer par les communiqués 2027.', 'Dates estimated from the official 2026 calendar, to be confirmed by 2027 notices.')}</p><span class="chalk"></span></div>
   </div></section>
 
   <section class="wrap band"><h2>${x('Pourquoi Kambuyam Éducation', 'Why Kambuyam Education')}</h2>
     <div class="facts">
-      <div class="fact"><b>42 %</b>${x('des candidats ont réussi le Bac général en 2026, contre 47 % en 2025 (résultats provisoires de l\'OBC).', 'of candidates passed the general Bac in 2026, down from 47% in 2025 (OBC provisional results).')}</div>
-      <div class="fact"><b>61,78 %</b>${x('de réussite au GCE A Level en 2026, en chute de plus de 17 points (GCE Board).', 'pass rate at GCE A Level in 2026, down more than 17 points (GCE Board).')}</div>
-      <div class="fact"><b>49 %</b>${x('seulement de réussite pour les candidats libres au GCE 2026, contre 74 % pour les élèves scolarisés.', 'pass rate for external GCE candidates in 2026, against 74% for school candidates.')}</div>
+      <div class="fact"><b data-count="42" data-suf=" %">42 %</b>${x('des candidats ont réussi le Bac général en 2026, contre 47 % en 2025 (résultats provisoires de l\'OBC).', 'of candidates passed the general Bac in 2026, down from 47% in 2025 (OBC provisional results).')}</div>
+      <div class="fact"><b data-count="61.78" data-suf=" %">61,78 %</b>${x('de réussite au GCE A Level en 2026, en chute de plus de 17 points (GCE Board).', 'pass rate at GCE A Level in 2026, down more than 17 points (GCE Board).')}</div>
+      <div class="fact"><b data-count="49" data-suf=" %">49 %</b>${x('seulement de réussite pour les candidats libres au GCE 2026, contre 74 % pour les élèves scolarisés.', 'pass rate for external GCE candidates in 2026, against 74% for school candidates.')}</div>
     </div>
     <p class="note" style="margin-top:14px">${x('Classes surchargées, élèves privés d\'école dans les régions en crise, répétiteurs trouvés au bouche-à-oreille sans garantie, fausses épreuves vendues sur WhatsApp : Kambuyam s\'attaque à ces problèmes concrets.', 'Overcrowded classes, children out of school in crisis regions, tutors found by word of mouth with no guarantee, fake papers sold on WhatsApp: Kambuyam tackles these real problems.')}</p>
   </section>
@@ -338,7 +362,7 @@ routes.examens = () => {
   return `<div class="wrap band"><h1>${x('Préparer son examen', 'Prepare for your exam')}</h1>
   <p class="narrow">${x('Choisis ton examen : compte à rebours, conseils, quiz d\'entraînement, planning de révision et répétiteurs spécialisés.', 'Pick your exam: countdown, tips, practice quiz, revision plan and specialised tutors.')}</p>
   <div class="segs" role="group" aria-label="${x('Système', 'System')}">${[['', x('Tous', 'All')], ['fr', x('Francophone', 'Francophone')], ['en', x('Anglophone', 'Anglophone')]].map(([v, l]) => `<button type="button" class="chip l" data-sys="${v}" aria-pressed="${sys === v}">${l}</button>`).join('')}</div>
-  <div class="exams">${list.map(e => { const d = daysTo(e.date); return `<a class="ecard" href="#exam-${e.id}" style="--c:${e.color}"><h3 style="margin:0">${esc(tr(e.name))}</h3><span class="note">${esc(tr(e.who))}</span><span class="d">${d > 0 ? d : '—'} <small>${x('jours', 'days')}</small></span><span class="note">${x('vers le', 'around')} ${esc(fmtDate(e.date))}</span></a>`; }).join('')}</div>
+  <div class="exams">${list.map(e => { const d = daysTo(e.date); return `<a class="ecard" href="#exam-${e.id}" style="--c:${e.color}"><h3 style="margin:0">${esc(tr(e.name))}</h3><span class="note">${esc(tr(e.who))}</span><span class="d">${d > 0 ? `<span data-count="${d}">${d}</span>` : '—'} <small>${x('jours', 'days')}</small></span><span class="note">${x('vers le', 'around')} ${esc(fmtDate(e.date))}</span></a>`; }).join('')}</div>
   <p class="note" style="margin-top:16px">${x('Dates estimées d\'après le calendrier officiel 2026 (Bac fin mai, BEPC et GCE début juin, Probatoire mi-juin). Les dates 2027 seront mises à jour dès la publication des communiqués officiels.', 'Dates estimated from the official 2026 calendar (Bac late May, BEPC and GCE early June, Probatoire mid-June). 2027 dates will be updated when official notices are published.')}</p>
   <div class="two" style="margin-top:28px"><div class="cta"><div><h2>${x('Mon planning de révision', 'My revision plan')}</h2><p>${x('En 1 minute, un emploi du temps semaine par semaine jusqu\'au jour J.', 'In 1 minute, a week-by-week timetable until exam day.')}</p></div><a class="btn green" href="#planning">${x('Créer', 'Build')}</a></div>
   <div class="cta green"><div><h2>${x('Méthodes', 'Study guides')}</h2><p>${x('Réviser malgré les délestages, gérer le stress, éviter les fausses épreuves…', 'Revising despite power cuts, handling stress, avoiding fake papers…')}</p></div><a class="btn" style="background:#fff;color:#14532d" href="#methodes">${x('Lire', 'Read')}</a></div></div></div>`;
@@ -351,7 +375,7 @@ routes.exam = id => {
   const tips = tr(D.examTips[id]) || [];
   const pros = tutors().filter(t => (t.exams || []).includes(id)).slice(0, 3);
   return `<div class="wrap band"><div class="crumbs"><a href="#examens">← ${x('Tous les examens', 'All exams')}</a></div>
-  <div class="ehead" style="--c:${e.color}"><div><h1>${esc(tr(e.name))}</h1><p>${esc(tr(e.who))}</p></div><div class="cd"><b>${d > 0 ? d : '—'}</b>${x('jours restants', 'days left')}<br><small>${x('vers le', 'around')} ${esc(fmtDate(e.date))}</small></div></div>
+  <div class="ehead" style="--c:${e.color}"><div><h1>${esc(tr(e.name))}</h1><p>${esc(tr(e.who))}</p></div><div class="cd"><b${d > 0 ? ` data-count="${d}"` : ''}>${d > 0 ? d : '—'}</b>${x('jours restants', 'days left')}<br><small>${x('vers le', 'around')} ${esc(fmtDate(e.date))}</small></div></div>
   <div class="two"><div>
     <h2>${x('Nos conseils', 'Our tips')}</h2><ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <h2 style="margin-top:24px">${x('Matières principales', 'Main subjects')}</h2>
@@ -380,7 +404,7 @@ routes.quiz = id => {
   if (qz.i >= qs.length) {
     const key = me?.id || 'anon'; db.scores[key] = db.scores[key] || {};
     if ((db.scores[key][id] ?? -1) < pct) { db.scores[key][id] = pct; save(); }
-    return `<div class="wrap band quiz"><div class="crumbs"><a href="#exam-${id}">← ${esc(tr(e.name))}</a></div><h1>${x('Résultat', 'Result')}</h1><div class="score">${pct} %</div>
+    return `<div class="wrap band quiz"><div class="crumbs"><a href="#exam-${id}">← ${esc(tr(e.name))}</a></div><h1>${x('Résultat', 'Result')}</h1><div class="score" data-count="${pct}" data-suf=" %">${pct} %</div>
       <p style="font-size:18px">${qz.good} / ${qs.length} ${x('bonnes réponses.', 'correct answers.')} ${pct >= 80 ? x('Excellent, continue comme ça !', 'Excellent, keep it up!') : pct >= 50 ? x('Bien. Revois les explications des questions ratées.', 'Good. Review the explanations of the questions you missed.') : x('Pas grave : c\'est en se trompant qu\'on apprend. Un répétiteur peut t\'aider sur les points difficiles.', 'No problem: mistakes are how we learn. A tutor can help with the hard parts.')}</p>
       <div class="btns"><button class="btn" type="button" id="qz-again">${x('Recommencer', 'Try again')}</button><a class="btn ghost" href="#exam-${id}">${x('Retour à l\'examen', 'Back to exam')}</a><button class="btn ghost" type="button" id="qz-pro">${x('Trouver un prof', 'Find a tutor')}</button></div>
       <p class="note" style="margin-top:16px">${x('Questions originales Kambuyam, du niveau de l\'examen. Elles ne remplacent pas les anciens sujets officiels.', 'Original Kambuyam questions at exam level. They do not replace official past papers.')}</p></div>`;
@@ -461,6 +485,7 @@ routes.planning.after = () => {
       <h3 style="margin-top:18px">${x('Ta semaine type', 'Your typical week')}</h3>
       <div class="week">${r.week.map(d => `<div class="day"><h3>${d.dn}</h3>${d.sl.map(s => `<div class="slot" style="--c:${s.c}">${esc(s.tm)} · ${esc(SUBJ(s.s))}<small>${esc(s.kind)}</small></div>`).join('')}</div>`).join('')}</div>
       <div class="btns" style="margin-top:18px"><button class="btn" type="button" id="pl-save">${x('Enregistrer', 'Save')}</button><a class="btn ghost" id="pl-wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${x('Envoyer sur WhatsApp', 'Send on WhatsApp')}</a><button class="btn ghost" type="button" id="pl-copy">${x('Copier', 'Copy')}</button></div>`;
+    motion($('#pl-out'));
     $('#pl-save').onclick = () => { store.set('plan', p); if (me) { db.plans[me.id] = p; save(); } toast(x('Planning enregistré.', 'Plan saved.')); };
     $('#pl-copy').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast(x('Copié.', 'Copied.')); } catch { toast(x('Copie impossible ici.', 'Copy not available here.')); } };
   };
@@ -485,7 +510,7 @@ routes.solidaire = () => {
   const vol = tutors().filter(t => t.solidarity);
   return `<div class="wrap band"><h1>${x('Cours solidaires', 'Solidarity lessons')}</h1>
   <p class="narrow" style="font-size:18px">${x('Dans le Nord-Ouest, le Sud-Ouest et l\'Extrême-Nord, beaucoup d\'élèves ont perdu des années d\'école à cause de l\'insécurité. D\'autres familles ne peuvent tout simplement pas payer un répétiteur. Kambuyam réserve une partie de ses cours à ces élèves, gratuitement.', 'In the North-West, South-West and Far North, many students have lost years of school to insecurity. Other families simply cannot pay a tutor. Kambuyam keeps part of its lessons free for these students.')}</p>
-  <div class="kpis"><div class="kpi"><b>${hrs}</b><span>${x('heures offertes par des parrains', 'hours funded by sponsors')}</span></div><div class="kpi"><b>${fcfa(price)}</b><span>${x('pour offrir 1 heure', 'funds 1 hour')}</span></div><div class="kpi"><b>${vol.length}</b><span>${x('profs bénévoles', 'volunteer tutors')}</span></div><div class="kpi"><b>2 – 4</b><span>${x('élèves par groupe', 'students per group')}</span></div></div>
+  <div class="kpis"><div class="kpi"><b data-count="${hrs}">${hrs}</b><span>${x('heures offertes par des parrains', 'hours funded by sponsors')}</span></div><div class="kpi"><b>${fcfa(price)}</b><span>${x('pour offrir 1 heure', 'funds 1 hour')}</span></div><div class="kpi"><b>${vol.length}</b><span>${x('profs bénévoles', 'volunteer tutors')}</span></div><div class="kpi"><b>2 – 4</b><span>${x('élèves par groupe', 'students per group')}</span></div></div>
   <p class="note">${x('Chiffres de la démonstration.', 'Demo figures.')}</p>
   <div class="two"><form class="box form" id="sp"><h2 class="full">${x('Offrir des heures de cours', 'Fund lessons')}</h2>
       <div class="full"><label>${x('Nombre d\'heures', 'Number of hours')}</label><div class="checks">${[1, 5, 10, 40].map((h, i) => `<label><input type="radio" name="sp-h" value="${h}"${i === 1 ? ' checked' : ''}>${h} h · ${fcfa(h * price)}</label>`).join('')}</div></div>
